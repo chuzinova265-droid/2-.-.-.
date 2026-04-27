@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Поиск сокровища — Математическая карта</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #d9c5a7;
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Comic Sans', cursive;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background-color: #f9efdc;
+            border-radius: 60px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+            padding: 15px 25px 25px;
+        }
+        .header-area { text-align: center; margin-bottom: 10px; }
+        .game-main-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3b2a1f;
+            background: #ebd9b4;
+            display: inline-block;
+            padding: 5px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 0 #b48c5c;
+        }
+        .footer-motto {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #3b2a1f;
+            background: #ebd6ae;
+            width: fit-content;
+            margin: 8px auto 0;
+            padding: 6px 20px;
+            border-radius: 60px;
+        }
+        .map-area {
+            background: #6f8c4a;
+            border-radius: 50px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        .map-svg-container {
+            width: 100%;
+            background: #b8c99b;
+            border-radius: 35px;
+            padding: 8px;
+        }
+        svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #a1c77a;
+            border-radius: 28px;
+        }
+        .progress-badge {
+            background: #3b2a1f;
+            color: #f9efdc;
+            border-radius: 40px;
+            padding: 6px 12px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .quiz-area {
+            background: #fff5e8;
+            border-radius: 50px;
+            padding: 12px 20px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .task-card {
+            background: #fffbee;
+            border-radius: 40px;
+            padding: 12px 20px;
+            text-align: center;
+            box-shadow: 0 4px 0 #d0b280;
+        }
+        .task-text {
+            font-size: 1.5rem;
+            color: #3b2a1f;
+            margin-bottom: 12px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+        .answer-input {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .answer-input input {
+            font-family: inherit;
+            font-size: 1.5rem;
+            width: 120px;
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 40px;
+            border: 3px solid #c6a36d;
+            background: white;
+            font-weight: bold;
+        }
+        .answer-input input::-webkit-outer-spin-button,
+        .answer-input input::-webkit-inner-spin-button { -webkit-appearance: none; }
+        .answer-input button {
+            background: #8fbc6e;
+            border: none;
+            font-family: inherit;
+            font-size: 1.3rem;
+            padding: 6px 22px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #2c3e1f;
+            box-shadow: 0 3px 0 #5a7a3a;
+            cursor: pointer;
+        }
+        .answer-input button:active { transform: translateY(2px); box-shadow: 0 1px 0 #5a7a3a; }
+        .feedback {
+            font-size: 1.2rem;
+            background: #f4e3c6;
+            border-radius: 35px;
+            padding: 10px;
+            min-height: 70px;
+            color: #3b2a1f;
+            font-weight: bold;
+        }
+        
+        /* Страница победы */
+        .victory-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f9efdc, #ebd6ae);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.6s ease;
+        }
+        .victory-page h1 {
+            font-size: 2.5rem;
+            color: #3b2a1f;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .victory-page p {
+            font-size: 1.6rem;
+            color: #8B0000;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+        .victory-page button {
+            background: #d9a066;
+            border: none;
+            font-family: inherit;
+            font-size: 1.4rem;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #7a4c29;
+        }
+        .victory-page button:active { transform: translateY(2px); box-shadow: 0 2px 0 #7a4c29; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Летающие пятёрки */
+        .flying-fives {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        .five-float {
+            position: absolute;
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: 'Comic Sans MS', cursive;
+            opacity: 0;
+            animation: floatUpSlow 6s ease-out forwards;
+        }
+        @keyframes floatUpSlow {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+        
+        @media (max-width: 950px) {
+            .game-container { padding: 12px 20px; }
+            .task-text { font-size: 1.2rem; }
+            .victory-page h1 { font-size: 2rem; }
+            .victory-page p { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div class="header-area">
+        <div class="game-main-title">🗺️ ПОИСК СОКРОВИЩА 🧭</div>
+        <div class="footer-motto">Считаем, думаем, решаем — всё легко мы понимаем!</div>
+    </div>
+
+    <div id="mapArea" class="map-area">
+        <div class="map-svg-container">
+            <svg viewBox="0 0 1100 620" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#5dade2"/>
+                        <stop offset="100%" stop-color="#2e86c1"/>
+                    </linearGradient>
+                    <g id="flowerPink">
+                        <circle cx="0" cy="0" r="6" fill="#FF69B4"/>
+                        <circle cx="7" cy="-7" r="5" fill="#FFB6C1"/>
+                        <circle cx="-7" cy="-7" r="5" fill="#FFB6C1"/>
+                        <circle cx="7" cy="7" r="5" fill="#FFB6C1"/>
+                        <circle cx="-7" cy="7" r="5" fill="#FFB6C1"/>
+                        <circle cx="0" cy="0" r="4" fill="#C71585"/>
+                    </g>
+                    <g id="flowerYellow">
+                        <circle cx="0" cy="0" r="6" fill="#FFD700"/>
+                        <circle cx="7" cy="-7" r="5" fill="#FFFACD"/>
+                        <circle cx="-7" cy="-7" r="5" fill="#FFFACD"/>
+                        <circle cx="7" cy="7" r="5" fill="#FFFACD"/>
+                        <circle cx="-7" cy="7" r="5" fill="#FFFACD"/>
+                        <circle cx="0" cy="0" r="4" fill="#DAA520"/>
+                    </g>
+                    <g id="flowerPurple">
+                        <circle cx="0" cy="0" r="6" fill="#BA55D3"/>
+                        <circle cx="7" cy="-7" r="5" fill="#DDA0DD"/>
+                        <circle cx="-7" cy="-7" r="5" fill="#DDA0DD"/>
+                        <circle cx="7" cy="7" r="5" fill="#DDA0DD"/>
+                        <circle cx="-7" cy="7" r="5" fill="#DDA0DD"/>
+                        <circle cx="0" cy="0" r="4" fill="#8B008B"/>
+                    </g>
+                </defs>
+
+                <rect width="1100" height="620" fill="#7d9e4a"/>
+                <rect y="330" width="1100" height="290" fill="#6b8c3a"/>
+
+                <text x="550" y="40" text-anchor="middle" font-size="30" font-weight="bold" fill="#3b2a1f">✨ Реши задачи и забери сокровище ✨</text>
+
+                <path d="M0,380 Q150,350 280,410 Q400,470 550,430 Q700,390 850,450 Q960,490 1100,470" stroke="url(#riverGrad)" stroke-width="30" fill="none" stroke-linecap="round" opacity="0.8"/>
+
+                <!-- ГОРЫ СВЕТЛО-КОРИЧНЕВЫЕ -->
+                <polygon points="30,350 120,220 210,350" fill="#C4A484" stroke="#8B7355" stroke-width="3"/>
+                <polygon points="150,350 260,190 370,350" fill="#D2B48C" stroke="#8B7355" stroke-width="3"/>
+                <polygon points="860,350 970,200 1080,350" fill="#C4A484" stroke="#8B7355" stroke-width="3"/>
+
+                <g transform="translate(40,350)"><rect x="-7" y="0" width="14" height="30" fill="#6b3c0c"/><circle cx="0" cy="-18" r="22" fill="#578a34"/></g>
+                <g transform="translate(380,340)"><rect x="-8" y="0" width="16" height="35" fill="#6b3c0c"/><circle cx="0" cy="-22" r="26" fill="#6d9e3f"/></g>
+                <use href="#flowerPink" x="80" y="370"/><use href="#flowerYellow" x="300" y="360"/><use href="#flowerPurple" x="500" y="380"/>
+
+                <g transform="translate(60,460)"><rect x="-10" y="0" width="20" height="45" fill="#5a3a1a"/><circle cx="0" cy="-28" r="32" fill="#578a34"/></g>
+                <g transform="translate(200,500)"><rect x="-8" y="0" width="16" height="40" fill="#5a3a1a"/><circle cx="0" cy="-24" r="28" fill="#588a35"/></g>
+                <g transform="translate(750,490)"><rect x="-12" y="0" width="24" height="50" fill="#5a3a1a"/><circle cx="0" cy="-32" r="38" fill="#438a2b"/></g>
+
+                <use href="#flowerPink" x="130" y="540"/><use href="#flowerYellow" x="200" y="570"/><use href="#flowerPurple" x="280" y="520"/>
+                <use href="#flowerPink" x="370" y="590"/><use href="#flowerYellow" x="460" y="550"/><use href="#flowerPurple" x="540" y="610"/>
+                <use href="#flowerPink" x="620" y="560"/><use href="#flowerYellow" x="700" y="600"/><use href="#flowerPurple" x="790" y="540"/>
+
+                <!-- ТРОПИНКИ -->
+                <path d="M180,510 L310,440 L480,400 L620,370 L760,340" stroke="#b87c4f" stroke-width="16" fill="none" stroke-dasharray="10 5"/>
+                <path d="M760,340 L850,295 L800,245 L720,215" stroke="#b87c4f" stroke-width="16" fill="none" stroke-dasharray="10 5"/>
+                <path d="M720,215 L600,195 L480,185 L340,165 L240,145" stroke="#b87c4f" stroke-width="16" fill="none" stroke-dasharray="10 5"/>
+
+                <!-- ТОЧКИ 1-12 -->
+                <circle cx="180" cy="510" r="30" fill="#f9c74f" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="0"/><text x="180" y="520" text-anchor="middle" font-size="26" font-weight="bold" fill="#4a2e1a">1</text>
+                <circle cx="310" cy="440" r="30" fill="#f9c74f" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="1"/><text x="310" y="450" text-anchor="middle" font-size="26" font-weight="bold" fill="#4a2e1a">2</text>
+                <circle cx="480" cy="400" r="30" fill="#f9c74f" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="2"/><text x="480" y="410" text-anchor="middle" font-size="26" fill="#4a2e1a">3</text>
+                <circle cx="620" cy="370" r="30" fill="#f9c74f" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="3"/><text x="620" y="380" text-anchor="middle" font-size="26" fill="#4a2e1a">4</text>
+                <circle cx="760" cy="340" r="30" fill="#f9c74f" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="4"/><text x="760" y="350" text-anchor="middle" font-size="26" fill="#4a2e1a">5</text>
+                <circle cx="850" cy="295" r="30" fill="#ffb347" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="5"/><text x="850" y="305" text-anchor="middle" font-size="26" fill="#4a2e1a">6</text>
+                <circle cx="800" cy="245" r="30" fill="#ffb347" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="6"/><text x="800" y="255" text-anchor="middle" font-size="26" fill="#4a2e1a">7</text>
+                <circle cx="720" cy="215" r="30" fill="#ffb347" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="7"/><text x="720" y="225" text-anchor="middle" font-size="26" fill="#4a2e1a">8</text>
+                <circle cx="600" cy="195" r="30" fill="#ffb347" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="8"/><text x="600" y="205" text-anchor="middle" font-size="26" fill="#4a2e1a">9</text>
+                <circle cx="480" cy="185" r="30" fill="#ff9f4a" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="9"/><text x="480" y="195" text-anchor="middle" font-size="26" fill="#4a2e1a">10</text>
+                <circle cx="340" cy="165" r="30" fill="#ff9f4a" stroke="#8b5a2b" stroke-width="5" class="waypoint" data-stage="10"/><text x="340" y="175" text-anchor="middle" font-size="26" fill="#4a2e1a">11</text>
+                <circle cx="240" cy="145" r="30" fill="#ff9f4a" stroke="#b35f1a" stroke-width="5" class="waypoint" data-stage="11"/><text x="240" y="155" text-anchor="middle" font-size="26" fill="#4a2e1a">12</text>
+
+                <!-- СУНДУК -->
+                <g id="treasureChest" transform="translate(100, 90)">
+                    <rect x="-90" y="-35" width="180" height="120" fill="#D98C2B" stroke="#6b3c0c" stroke-width="8" rx="14"/>
+                    <rect x="-95" y="-65" width="190" height="55" fill="#C5781E" stroke="#6b3c0c" stroke-width="7" rx="12" transform="rotate(-8, 0, -35)"/>
+                    <circle cx="0" cy="25" r="24" fill="#FFD966" stroke="#a5581a" stroke-width="5"/>
+                    <rect x="-10" y="8" width="20" height="34" fill="#c97e2a" rx="4"/>
+                    <text id="knowledgeText" x="0" y="72" text-anchor="middle" font-size="28" font-weight="bold" fill="#CC0000" visibility="hidden">ЗНАНИЯ</text>
+                </g>
+
+                <!-- ПЕРСОНАЖИ -->
+                <g id="char0" class="stageChar" data-stage="0" visibility="hidden" transform="translate(180, 465)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐶</text></g>
+                <g id="char1" class="stageChar" data-stage="1" visibility="hidden" transform="translate(310, 395)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐱</text></g>
+                <g id="char2" class="stageChar" data-stage="2" visibility="hidden" transform="translate(480, 355)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐼</text></g>
+                <g id="char3" class="stageChar" data-stage="3" visibility="hidden" transform="translate(620, 325)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🦊</text></g>
+                <g id="char4" class="stageChar" data-stage="4" visibility="hidden" transform="translate(760, 295)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐸</text></g>
+                <g id="char5" class="stageChar" data-stage="5" visibility="hidden" transform="translate(850, 250)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐧</text></g>
+                <g id="char6" class="stageChar" data-stage="6" visibility="hidden" transform="translate(800, 200)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐭</text></g>
+                <g id="char7" class="stageChar" data-stage="7" visibility="hidden" transform="translate(720, 170)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐰</text></g>
+                <g id="char8" class="stageChar" data-stage="8" visibility="hidden" transform="translate(600, 150)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐝</text></g>
+                <g id="char9" class="stageChar" data-stage="9" visibility="hidden" transform="translate(480, 140)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐞</text></g>
+                <g id="char10" class="stageChar" data-stage="10" visibility="hidden" transform="translate(340, 120)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🦋</text></g>
+                <g id="char11" class="stageChar" data-stage="11" visibility="hidden" transform="translate(240, 100)"><text font-size="48" text-anchor="middle" dominant-baseline="central">🐟</text></g>
+            </svg>
+        </div>
+        <div class="progress-badge" id="progressCounter">🔑 Этап 1 из 12 🔑</div>
+    </div>
+
+    <div class="quiz-area" id="quizArea">
+        <div class="task-card">
+            <div class="task-text" id="questionText" style="font-size: 1.8rem;">Вперёд к сокровищам!</div>
+            <div class="answer-input">
+                <input type="number" id="answerInput" placeholder="?">
+                <button id="submitAnswer">Проверить →</button>
+            </div>
+            <div class="feedback" id="feedbackMsg" style="font-size: 1.3rem;">📚 Решай задачи, продвигайся по тропе и открой сундук!</div>
+        </div>
+    </div>
+</div>
+<div id="fivesContainer" class="flying-fives"></div>
+
+<script>
+    // ========== ВСЕ ЗАДАЧИ СТРОГО ПО СТРОЧКАМ ==========
+    const TASKS = [
+        { text: "🧸 У Миши было 28 наклеек. Он нашёл ещё 15, а потом подарил другу 9. Сколько наклеек осталось у Миши?", answer: 34 },
+        { text: "🍎 В корзине 42 яблока, а груш на 17 меньше.<br>Сколько всего фруктов в корзине?", answer: 67 },
+        { text: "🚗 В гараже 24 красные машины, а синих машин в 3 раза меньше. Сколько всего машин в гараже?", answer: 32 },
+        { text: "📚 В первый день Саша прочитал 18 страниц, а во второй — в 2 раза больше. Сколько страниц он прочитал за два дня?", answer: 54 },
+        { text: "🐧 В зоопарке 35 пингвинов, а тюленей на 12 меньше.<br>Сколько всего животных в зоопарке?", answer: 58 },
+        { text: "✏️ У Лены было 56 рублей. Она купила блокнот за 28 рублей и ручку за 15 рублей. Сколько денег осталось у Лены?", answer: 13 },
+        { text: "🍬 В пакете 48 конфет. Мама разделила их поровну между 4 детьми, а потом каждый съел по 2 конфеты. Сколько конфет осталось у каждого ребенка?", answer: 10 },
+        { text: "🐟 В аквариуме 20 золотых рыбок, а рыбок-клоунов в 2 раза больше.<br>Сомиков на 5 меньше, чем рыбок-клоунов. Сколько сомиков в аквариуме?", answer: 35 },
+        { text: "🎈 У продавца было 70 шаров. Он продал 24 синих и 18 зелёных. Сколько шаров осталось у продавца?", answer: 28 },
+        { text: "🍪 В ларек привезли 45 пакетов печенья с шоколадом,<br>с орехами - на 9 меньше.<br>15 пакетов продали.<br>Сколько пакетов с печеньем осталось?", answer: 66 },
+        { text: "🚌 В автобусе ехали 32 пассажира.<br>На остановке вышли 12 человек, а зашли 19.<br>Сколько пассажиров стало в автобусе?", answer: 39 },
+        { text: "🏆 Команда набрала 75 очков.<br>В первом туре она набрала 28 очков, во втором — 33 очка.<br>Сколько очков команда набрала в третьем туре?", answer: 14 }
+    ];
+
+    let currentStage = 0;
+    let gameCompleted = false;
+    let animInterval = null;
+    const fivesContainer = document.getElementById("fivesContainer");
+    const knowledgeText = document.getElementById("knowledgeText");
+
+    function showCharacter(stage) {
+        const ch = document.querySelector(`.stageChar[data-stage="${stage}"]`);
+        if (ch) ch.setAttribute("visibility", "visible");
+    }
+
+    function updateProgress() {
+        const circles = document.querySelectorAll(".waypoint");
+        circles.forEach((c, i) => {
+            if (i < currentStage) {
+                c.setAttribute("fill", "#7cb518");
+                c.setAttribute("stroke", "#3a6b0b");
+                showCharacter(i);
+            } else if (i === currentStage && !gameCompleted) {
+                c.setAttribute("fill", "#f4a261");
+                c.setAttribute("stroke", "#e76f51");
+                c.setAttribute("r", "32");
+                setTimeout(() => { if(c.getAttribute("r") === "32") c.setAttribute("r", "30"); }, 400);
+            } else if (i > currentStage) {
+                c.setAttribute("fill", "#f9c74f");
+                c.setAttribute("stroke", "#8b5a2b");
+                c.setAttribute("r", "30");
+            }
+        });
+        if (!gameCompleted) {
+            document.getElementById("progressCounter").innerText = `🔑 Этап ${currentStage+1} из 12 🔑`;
+        }
+    }
+
+    function startFivesAnimation() {
+        if (animInterval) clearInterval(animInterval);
+        while (fivesContainer.firstChild) fivesContainer.removeChild(fivesContainer.firstChild);
+        
+        for (let i = 0; i < 80; i++) {
+            setTimeout(() => {
+                const five = document.createElement("div");
+                five.className = "five-float";
+                five.innerText = "5";
+                const colors = ["#F4D03F","#F7DC6F","#F39C12","#E67E22","#F1C40F","#FFB347","#FFA559","#FF6F61","#BA55D3","#5DADE2","#58D68D","#FF69B4"];
+                five.style.color = colors[Math.floor(Math.random() * colors.length)];
+                five.style.left = Math.random() * 100 + "%";
+                five.style.fontSize = (Math.random() * 28 + 24) + "px";
+                five.style.animationDuration = (Math.random() * 3 + 5) + "s";
+                five.style.animationDelay = (Math.random() * 2) + "s";
+                fivesContainer.appendChild(five);
+                setTimeout(() => five.remove(), 8000);
+            }, i * 70);
+        }
+        
+        animInterval = setInterval(() => {
+            for (let i = 0; i < 30; i++) {
+                const five = document.createElement("div");
+                five.className = "five-float";
+                five.innerText = "5";
+                const colors = ["#F4D03F","#F7DC6F","#F39C12","#E67E22","#F1C40F","#FFB347","#FFA559","#FF6F61","#BA55D3","#5DADE2","#58D68D","#FF69B4"];
+                five.style.color = colors[Math.floor(Math.random() * colors.length)];
+                five.style.left = Math.random() * 100 + "%";
+                five.style.fontSize = (Math.random() * 28 + 24) + "px";
+                five.style.animationDuration = (Math.random() * 3 + 5) + "s";
+                five.style.animationDelay = (Math.random() * 2) + "s";
+                fivesContainer.appendChild(five);
+                setTimeout(() => five.remove(), 8000);
+            }
+        }, 3500);
+    }
+
+    function showVictoryPage() {
+        if (animInterval) clearInterval(animInterval);
+        while (fivesContainer.firstChild) fivesContainer.removeChild(fivesContainer.firstChild);
+        
+        const victoryDiv = document.createElement("div");
+        victoryDiv.className = "victory-page";
+        victoryDiv.innerHTML = `
+            <h1>🎉 ПОЗДРАВЛЯЕМ! 🎉</h1>
+            <p>✅ Все задачи верны — это повод для большой радости и гордости! ✅</p>
+            <button id="restartVictory">🔄 Играть снова</button>
+        `;
+        document.body.appendChild(victoryDiv);
+        
+        startFivesAnimation();
+        
+        document.getElementById("restartVictory").addEventListener("click", () => {
+            victoryDiv.remove();
+            location.reload();
+        });
+    }
+
+    function checkAnswer() {
+        if (gameCompleted) return;
+        if (currentStage >= TASKS.length) return;
+        
+        const userAnswer = parseInt(document.getElementById("answerInput").value.trim());
+        if (isNaN(userAnswer)) {
+            document.getElementById("feedbackMsg").innerHTML = "🔢 Напиши число в поле!";
+            return;
+        }
+        
+        if (userAnswer === TASKS[currentStage].answer) {
+            const isLast = (currentStage === TASKS.length - 1);
+            currentStage++;
+            
+            if (isLast) {
+                if (knowledgeText) knowledgeText.setAttribute("visibility", "visible");
+                gameCompleted = true;
+                document.getElementById("answerInput").disabled = true;
+                document.getElementById("submitAnswer").disabled = true;
+                document.getElementById("feedbackMsg").innerHTML = "🎉 Ты открыл сундук! 🎉";
+                setTimeout(() => { showVictoryPage(); }, 600);
+            } else {
+                document.getElementById("questionText").innerHTML = TASKS[currentStage].text;
+                document.getElementById("answerInput").value = "";
+                document.getElementById("feedbackMsg").innerHTML = "📚 Решай задачи, продвигайся по тропе и открой сундук!";
+                updateProgress();
+            }
+        } else {
+            document.getElementById("feedbackMsg").innerHTML = "😊 Помни: даже самые умные люди иногда ошибаются. Важно не бояться пробовать снова! Попробуй ещё раз ✨";
+            document.getElementById("answerInput").style.border = "3px solid #e76f51";
+            setTimeout(() => document.getElementById("answerInput").style.border = "3px solid #c6a36d", 500);
+        }
+    }
+
+    document.getElementById("submitAnswer").addEventListener("click", checkAnswer);
+    document.getElementById("answerInput").addEventListener("keypress", (e) => { if(e.key === "Enter") checkAnswer(); });
+    
+    document.getElementById("questionText").innerHTML = TASKS[0].text;
+    updateProgress();
+</script>
+</body>
+</html>
